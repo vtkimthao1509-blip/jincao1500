@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vòng quay đề thi — Lớp giao tiếp HSK3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#241a33;              /* nền plum-ink sâu */
+  --ink-2:#2f2342;
+  --paper:#FBF7F0;            /* thẻ giấy ấm */
+  --paper-line:#EADFCE;
+  --text:#26212e;
+  --muted:#6c6479;
+  --gold:#E7B14C;
+  --gold-dk:#C6902F;
+  --s1:#E4573F; --s2:#EEA23C; --s3:#3FA684; --s4:#2E8FA6; --s5:#5C6DBB; --s6:#9E58A6;
+  --shadow:0 24px 60px -20px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:"Be Vietnam Pro",system-ui,sans-serif;
+  color:#efe9f5;
+  background:
+     radial-gradient(120% 90% at 50% -10%, #3a2b52 0%, var(--ink) 55%, #1b1428 100%);
+  min-height:100%;
+  display:flex;flex-direction:column;align-items:center;
+  padding:26px 16px 48px;
+}
+.cjk{font-family:"Noto Sans SC","Be Vietnam Pro",sans-serif}
+
+/* ---------- header ---------- */
+.eyebrow{
+  font-family:"Fredoka",sans-serif;font-weight:600;letter-spacing:.28em;
+  font-size:.78rem;color:var(--gold);text-transform:uppercase;
+  display:flex;align-items:center;gap:.7em;margin-bottom:4px;
+}
+.eyebrow::before,.eyebrow::after{content:"";height:1px;width:34px;background:linear-gradient(90deg,transparent,var(--gold))}
+.eyebrow::after{background:linear-gradient(90deg,var(--gold),transparent)}
+h1{
+  font-family:"Fredoka",sans-serif;font-weight:700;
+  font-size:clamp(1.5rem,4.4vw,2.15rem);margin:.1em 0 .15em;letter-spacing:.01em;
+  color:#fff;text-align:center;
+}
+.sub{color:#c9bedd;font-size:.92rem;text-align:center;max-width:34rem;margin:0 auto}
+
+/* ---------- wheel ---------- */
+.stage{position:relative;margin:26px 0 8px;width:min(78vw,420px)}
+.glow{position:absolute;inset:-8% ;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(231,177,76,.35),transparent 72%);
+  filter:blur(6px);z-index:0;pointer-events:none}
+.wheelWrap{position:relative;z-index:1;aspect-ratio:1;border-radius:50%;
+  box-shadow:0 0 0 10px #17102180, 0 0 0 14px var(--gold), 0 26px 50px -18px rgba(0,0,0,.7);
+  overflow:hidden;background:#171021}
+#svgWheel{display:block;width:100%;height:100%}
+#wheel{transform-box:fill-box;transform-origin:center;
+  transition:transform 4s cubic-bezier(.16,.86,.29,1)}
+
+/* pointer + hub */
+.pointer{position:absolute;z-index:3;top:-3%;left:50%;transform:translateX(-50%);
+  width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;
+  border-top:30px solid var(--gold);filter:drop-shadow(0 3px 2px rgba(0,0,0,.45))}
+.pointer::after{content:"";position:absolute;top:-38px;left:-8px;width:16px;height:16px;border-radius:50%;
+  background:var(--gold);box-shadow:0 2px 3px rgba(0,0,0,.4)}
+.hub{position:absolute;z-index:2;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:20%;aspect-ratio:1;border-radius:50%;background:
+   radial-gradient(circle at 38% 32%, #ffe6a6, var(--gold) 55%, var(--gold-dk));
+  border:3px solid #fff8e8;box-shadow:0 6px 14px rgba(0,0,0,.4);
+  display:flex;align-items:center;justify-content:center}
+.hub span{font-family:"Noto Sans SC",sans-serif;font-weight:700;color:#5a3a06;
+  font-size:clamp(1.1rem,4.4vw,1.7rem);line-height:1}
+
+/* ---------- controls ---------- */
+.controls{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:20px}
+.spin{
+  font-family:"Fredoka",sans-serif;font-weight:700;font-size:1.15rem;letter-spacing:.14em;
+  color:#3a2406;background:linear-gradient(180deg,#ffd576,var(--gold) 60%,var(--gold-dk));
+  border:none;border-radius:999px;padding:15px 46px;cursor:pointer;
+  box-shadow:0 10px 0 -2px var(--gold-dk), 0 16px 26px -10px rgba(231,177,76,.6);
+  transition:transform .08s ease, box-shadow .08s ease;
+}
+.spin:hover{transform:translateY(-1px)}
+.spin:active{transform:translateY(5px);box-shadow:0 4px 0 -2px var(--gold-dk),0 8px 14px -8px rgba(231,177,76,.6)}
+.spin:disabled{filter:grayscale(.4) brightness(.9);cursor:not-allowed;transform:none;
+  box-shadow:0 6px 0 -2px var(--gold-dk)}
+.spin:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.meta{display:flex;align-items:center;gap:16px;color:#c4b9d8;font-size:.9rem}
+.meta b{color:#fff}
+.linkbtn{background:none;border:none;color:#c4b9d8;text-decoration:underline;cursor:pointer;
+  font-family:inherit;font-size:.9rem;padding:2px}
+.linkbtn:hover{color:#fff}
+
+/* ---------- modal ---------- */
+.backdrop{position:fixed;inset:0;background:rgba(18,12,28,.72);backdrop-filter:blur(3px);
+  display:none;align-items:flex-start;justify-content:center;padding:24px 14px;z-index:20;overflow:auto}
+.backdrop.show{display:flex}
+.card{
+  background:var(--paper);color:var(--text);width:min(680px,100%);border-radius:20px;
+  box-shadow:var(--shadow);overflow:hidden;margin:auto;
+  animation:pop .28s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes pop{from{opacity:0;transform:scale(.92) translateY(10px)}to{opacity:1;transform:none}}
+.card-top{padding:18px 22px;display:flex;align-items:center;gap:12px;
+  border-bottom:2px solid var(--paper-line)}
+.chip{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:0 0 0 3px rgba(0,0,0,.06)}
+.card-top .t{font-family:"Fredoka",sans-serif;font-weight:700;font-size:1.25rem;letter-spacing:.14em;color:#3a2f1a}
+.card-top .b{margin-left:auto;font-weight:700;color:var(--gold-dk);font-size:.95rem;
+  background:#faedd0;border:1px solid #f0dcb0;border-radius:999px;padding:4px 12px}
+.card-body{padding:6px 22px 20px}
+.part{padding:16px 0;border-bottom:1px dashed var(--paper-line)}
+.part:last-child{border-bottom:none}
+.part-h{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.part-h .n{font-family:"Fredoka",sans-serif;font-weight:700;color:#fff;background:var(--gold);
+  width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex:none}
+.part-h .lbl{font-weight:700;color:#3a2f1a;font-size:1.02rem}
+.part-h .hint{color:var(--muted);font-size:.82rem;margin-left:auto}
+.doan-title{font-weight:700;color:var(--gold-dk);margin:0 0 4px}
+.pinyin{line-height:1.95;font-size:1.04rem;color:#33303a}
+.vg-row{display:flex;gap:10px;flex-wrap:wrap;margin:2px 0 12px}
+.tag{font-weight:600;color:#7a4a12;background:#faedd0;border:1px solid #f0dcb0;border-radius:8px;
+  padding:6px 12px;font-size:1.05rem}
+.gr-list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.gr-list li{background:#f4efe4;border-left:4px solid var(--gold);border-radius:8px;padding:9px 12px;
+  font-size:1.02rem;color:#33303a}
+.note3{color:var(--muted);font-size:.88rem;margin:0 0 10px}
+.opts{display:grid;gap:10px}
+@media(min-width:520px){.opts{grid-template-columns:1fr 1fr}}
+.opt{border:1.5px solid var(--paper-line);border-radius:12px;padding:12px 14px;background:#fff}
+.opt .k{display:inline-block;font-family:"Fredoka",sans-serif;font-weight:700;font-size:.72rem;
+  letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;color:#fff;margin-bottom:8px}
+.opt.dialog .k{background:var(--s4)}
+.opt.mono .k{background:var(--s6)}
+.opt .topic{font-size:1.06rem;font-weight:600;color:#2c2833}
+.topic-line{font-size:1.04rem;font-weight:600;color:#2c2833;padding:6px 0}
+.topic-line + .topic-line{border-top:1px dashed var(--paper-line)}
+.topic-line .tn{color:var(--gold-dk);font-weight:700;margin-right:7px}
+.card-foot{display:flex;gap:12px;align-items:center;padding:16px 22px;background:#f4efe4;border-top:2px solid var(--paper-line)}
+.card-foot .fnote{color:var(--muted);font-size:.8rem;margin-right:auto}
+.btn{font-family:inherit;font-weight:600;border-radius:10px;padding:11px 18px;cursor:pointer;border:1.5px solid transparent}
+.btn-primary{background:var(--gold);color:#3a2406;border-color:var(--gold-dk)}
+.btn-primary:hover{background:#f0bf62}
+.btn-ghost{background:#fff;color:#5a5266;border-color:var(--paper-line)}
+.btn-ghost:hover{border-color:#cbbfa8}
+.btn:focus-visible{outline:3px solid var(--ink-2);outline-offset:2px}
+
+@media (prefers-reduced-motion: reduce){
+  #wheel{transition:transform .3s ease-out !important}
+  .card{animation:none}
+}
+</style>
+</head>
+<body>
+
+  <div class="eyebrow">HSK3 · Kiểm tra nói</div>
+  <h1>Vòng quay đề thi</h1>
+  <p class="sub">Nhấn <b>Quay</b>, chờ vòng dừng ở một múi màu, rồi xem bộ đề hiện ra. Dùng chung cho lớp offline và online.</p>
+
+  <div class="stage">
+    <div class="glow"></div>
+    <div class="wheelWrap">
+      <svg id="svgWheel" viewBox="0 0 360 360" aria-hidden="true">
+        <g id="wheel"></g>
+      </svg>
+    </div>
+    <div class="pointer" aria-hidden="true"></div>
+    <div class="hub"><span class="cjk">汉</span></div>
+  </div>
+
+  <div class="controls">
+    <button class="spin" id="spinBtn">QUAY</button>
+    <div class="meta">
+      <span>Lượt đã quay: <b id="count">0</b></span>
+      <button class="linkbtn" id="resetBtn">Đặt lại</button>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="backdrop" id="backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="card">
+      <div class="card-top">
+        <span class="t" id="modalTitle">ĐỀ THI</span>
+      </div>
+      <div class="card-body">
+        <div class="part">
+          <div class="part-h"><span class="n">1</span><span class="lbl">Đọc pinyin</span><span class="hint">Đọc ngay, không chuẩn bị</span></div>
+          <p class="doan-title cjk" id="doanTitle"></p>
+          <p class="pinyin" id="pinyin"></p>
+        </div>
+        <div class="part">
+          <div class="part-h"><span class="n">2</span><span class="lbl">Từ vựng &amp; ngữ pháp</span><span class="hint">Nói nghĩa · đặt câu</span></div>
+          <div class="vg-row"><span class="tag cjk" id="vocab"></span></div>
+          <ul class="gr-list" id="grammar"></ul>
+        </div>
+        <div class="part">
+          <div class="part-h"><span class="n">3</span><span class="lbl">Giao tiếp</span></div>
+          <p class="note3">Giáo viên chọn 1 hình thức; trong hình thức đó, học viên chọn 1 trong 2 chủ đề.</p>
+          <div class="opts">
+            <div class="opt dialog"><span class="k">Hội thoại</span><div class="topic cjk" id="optDialog"></div></div>
+            <div class="opt mono"><span class="k">Tự nói</span><div class="topic cjk" id="optMono"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card-foot">
+        <span class="fnote">Nội dung sửa được trong file (mục DATA).</span>
+        <button class="btn btn-ghost" id="closeBtn">Đóng</button>
+        <button class="btn btn-primary" id="againBtn">Quay lượt tiếp</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* =====================================================================
+   DATA — GIÁO VIÊN CHỈNH Ở ĐÂY cho phù hợp nội dung lớp mình.
+   - PINYIN: các đoạn cho Phần 1 (thêm/bớt tuỳ ý).
+   - GROUPS: 6 nhóm = 6 múi vòng quay. Mỗi nhóm 1 cặp từ vựng + 2 ngữ pháp.
+   - DIALOG / MONO: chủ đề Phần 3 (hội thoại / tự nói).
+   ===================================================================== */
+const PINYIN = [
+  { title:"城市生活 (chéngshì shēnghuó)",
+    text:"xiǎomíng de jiā zài dà chéngshì，jiāotōng hé shēnghuó dōu fēicháng fāngbiàn。tā jiā de zuǒbiān shì yì jiā chāoshì，yòubiān shì yì jiā shāngdiàn，zàiyòu biān shì yì jiā yínháng。xiǎomíng jiā lí shūdiàn yě hěn jìn，shūdiàn jiù zài tā jiā de qiánbiān。xiǎomíng cháng cháng qù zhè jiā shūdiàn mǎi shū。xiǎomíng jiā de hòumiàn shì kāfēi diàn，zài hòumiàn shì xiǎoxué。xiǎomíng de bàba zài miànbāo diàn gōngzuò，nà jiā diàn jiù zài chāo shì de zuǒ biān。tā bàba qù gōngzuò tài fāngbiàn le。duì le，xiǎomíng jiā fùjìn hái yǒu yì jiā sìchuān fàndiàn，nà jiā fàndiàn zài miànbāo diàn hòubian。xiǎomíng yì jiā rén chángcháng qù nàr chī fàn。" },
+  { title:"田中生病 (tiánzhōng shēngbìng)",
+    text:"tiánzhōng shēn tǐ bù shūfu，tóu téng，lā dùzi，yǒu diǎnr fāshāo，méi yǒu wèi kǒu，zuó tiān zhǐ chī le yí dùn fàn。tā qù xué xiào fùjìn de yī yuàn kàn bìng。nà jiā yīyuàn bù dà，kàn bìng de rén fēicháng duō。yī shēng gěi tiánzhōng liàng le yí xià tǐwēn，shuō kě néng shì yīnwèi tiánzhōng chī de shuǐ guǒ bù xīn xiān。tiánzhōng xū yào chī yào、dǎ zhēn。xiànzài tiánzhōng měi tiān chī liǎng cì yào，qù yīyuàn dǎ yí cì zhēn。Bú guò，liǎng tiān le，tā háishì bù xiǎng chī fàn。hòutiān yǒu bǐsài，zěnme bàn？tiánzhōng hěn dānxīn，yǒu méi yǒu yì chī jiù hǎo de yào ne？" },
+  { title:"去云南过春节 (qù Yúnnán guò Chūnjié)",
+    text:"Chūnjié wǒ gēn Zhōngguó péngyou yì qǐ qù le tā de lǎojiā Yúnnán。xiànzài shì dōngtiān，kěshì zài Yúnnán，gēn chūntiān yíyàng，fēicháng nuǎnhuo。tīng shuō nà lǐ de xià tiān yě hěn shū fu，zuì gāo wēn dù zhǐ yǒu sān shí dù zuǒ yòu。Yún nán yì nián sì jì de tiān qì dōu hěn hǎo，yǔ xià de bù duō，fēng yě bù dà。dōngtiān bù xià xuě，xiàtiān bù guā táifēng。Yúnnán yì nián de wēndù dōu chàbuduō，zhēn shì gè hǎo dìfang。" }
+];
+
+const GROUPS = [
+  { vocab:"爱好 · 放松", grammar:["先……，然后……，最后……。","除了……以外，[Chủ ngữ] 还/也……。"] },
+  { vocab:"同意 · 假期", grammar:["不仅……，只要 [điều kiện]，都 [kết quả]","一边……一边……"] },
+  { vocab:"买单 · 红包", grammar:["越……越……","首先……，其次……"] },
+  { vocab:"心意 · 买单", grammar:["A 比 B + Tính từ (+ 多了 / 得多 / 一点儿 / 一些)","不仅……，还……"] },
+  { vocab:"附近 · 商场", grammar:["不是……，就是……","……离…… 远 / 近 / 不远"] },
+  { vocab:"打折 · 严重", grammar:["有点儿 + ……","X + 有 / 没有 + Y + (那么) + A"] }
+];
+
+const DIALOG = [
+  "在饭馆点菜 — Ở nhà hàng / gọi món",
+  "问路 — Hỏi đường",
+  "买东西 — Mua sắm / hỏi giá",
+  "天气和周末计划 — Thời tiết & kế hoạch cuối tuần",
+  "爱好 — Sở thích & giải trí",
+  "看病 — Đi khám / nói về sức khỏe",
+  "日程安排 — Sắp xếp lịch trình"
+];
+const MONO = [
+  "介绍你的一个朋友 — Giới thiệu một người bạn",
+  "你的一天 — Kể về một ngày của bạn",
+  "你的爱好 — Một sở thích của bạn",
+  "去看病 — Kể về trải nghiệm đi khám bệnh",
+  "面试时要准备什么？ — Khi đi phỏng vấn cần chuẩn bị gì",
+  "礼仪 & 文化 — Giới thiệu các cách giao tiếp & văn hóa trong bàn tiệc người Trung"
+];
+
+const COLORS = ["#E4573F","#EEA23C","#3FA684","#2E8FA6","#5C6DBB","#9E58A6"];
+
+/* ---------- vẽ vòng quay (6 múi) ---------- */
+const CX=180, CY=180, R=170, LABR=104;
+const SVGNS="http://www.w3.org/2000/svg";
+const wheelG=document.getElementById("wheel");
+function polar(r,deg){const a=deg*Math.PI/180;return [CX+r*Math.cos(a), CY+r*Math.sin(a)];}
+for(let i=0;i<6;i++){
+  const start=-120+i*60, end=start+60;
+  const [x1,y1]=polar(R,start), [x2,y2]=polar(R,end);
+  const path=document.createElementNS(SVGNS,"path");
+  path.setAttribute("d",`M ${CX} ${CY} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${R} ${R} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`);
+  path.setAttribute("fill",COLORS[i]);
+  path.setAttribute("stroke","#fff8e8");path.setAttribute("stroke-width","2");
+  wheelG.appendChild(path);
+  // Không ghi chữ lên múi — bảo mật đề thi.
+}
+
+/* ---------- logic bốc ----------
+   - Đề (múi) KHÔNG lặp lại trong vòng 6 lượt: tránh 5 lượt gần nhất
+     → với đúng 6 đề, mỗi 6 lượt liên tiếp là đủ cả 6 đề, không đề nào lặp.
+   - Pinyin & chủ đề Phần 3: tránh trùng với lượt ngay trước.
+   Đây là điều kiện ẩn, không hiển thị ra ngoài. */
+function drawIdx(len, hist){
+  let pool=[];
+  for(let i=0;i<len;i++) if(!hist.includes(i)) pool.push(i);
+  if(pool.length===0){ for(let i=0;i<len;i++) pool.push(i); }
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function countIn(hist, idx){ let c=0; hist.forEach(a=>a.forEach(x=>{ if(x===idx) c++; })); return c; }
+/* Phần 3: trong 6 lượt liên tiếp, không chủ đề nào xuất hiện quá 2 lần.
+   Chọn 2 chủ đề có số lần xuất hiện thấp nhất trong 5 lượt gần nhất
+   (hoà nhau thì lấy ngẫu nhiên) → luôn cân bằng, không vượt 2 lần/6 lượt. */
+function drawPhase3(len, hist, k){
+  const counts=[]; for(let i=0;i<len;i++) counts[i]=countIn(hist,i);
+  let cand=[]; for(let i=0;i<len;i++) cand.push(i);
+  shuffle(cand);
+  cand.sort((a,b)=>counts[a]-counts[b]);
+  return cand.slice(0,k);
+}
+function pushDraw(hist, picks){ hist.push(picks.slice()); while(hist.length>5) hist.shift(); }
+function pushN(arr,v,max){ arr.push(v); while(arr.length>max) arr.shift(); }
+const histG=[],histP=[]; const dHist=[],mHist=[];
+
+const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let curRot=0, spinning=false, count=0;
+const wheel=document.getElementById("wheel");
+const spinBtn=document.getElementById("spinBtn");
+
+function landRotation(t){
+  // đưa tâm múi t lên đỉnh (con trỏ). R ≡ -60*t (mod 360)
+  const targetMod=((-60*t)%360+360)%360;
+  const jitter=Math.random()*36-18;            // vẫn nằm trong múi (±18 < 30)
+  const spins=360*(prefersReduced?1:5);
+  let next=Math.ceil(curRot/360)*360 + spins + targetMod + jitter;
+  if(next<=curRot) next+=360;
+  return next;
+}
+
+function spin(){
+  if(spinning) return;
+  spinning=true; spinBtn.disabled=true; spinBtn.textContent="Đang quay…";
+  const gi=drawIdx(6,histG);
+  const pi=drawIdx(PINYIN.length,histP);
+  const dArr=drawPhase3(DIALOG.length,dHist,2);
+  const mArr=drawPhase3(MONO.length,mHist,2);
+  pushN(histG,gi,5); pushN(histP,pi,2);
+  pushDraw(dHist,dArr); pushDraw(mHist,mArr);
+
+  const dur=prefersReduced?0.35:(3.6+Math.random()*1.2); // 3.6–4.8s
+  wheel.style.transition=`transform ${dur}s cubic-bezier(.16,.86,.29,1)`;
+  curRot=landRotation(gi);
+  requestAnimationFrame(()=>{ wheel.style.transform=`rotate(${curRot}deg)`; });
+
+  const onEnd=()=>{
+    wheel.removeEventListener("transitionend",onEnd);
+    count++; document.getElementById("count").textContent=count;
+    showResult(gi,pi,dArr,mArr);
+    spinning=false; spinBtn.disabled=false; spinBtn.textContent="QUAY";
+  };
+  wheel.addEventListener("transitionend",onEnd,{once:true});
+  // dự phòng nếu transitionend không kích hoạt
+  setTimeout(()=>{ if(spinning){ wheel.dispatchEvent(new Event("transitionend")); } }, dur*1000+400);
+}
+
+/* ---------- hiển thị đề ---------- */
+const backdrop=document.getElementById("backdrop");
+function topicLines(el,list,arr){
+  el.innerHTML="";
+  arr.forEach((idx,n)=>{
+    const d=document.createElement("div");
+    d.className="topic-line cjk";
+    d.innerHTML='<span class="tn">'+(n+1)+'.</span>'+list[idx];
+    el.appendChild(d);
+  });
+}
+function showResult(gi,pi,dArr,mArr){
+  document.getElementById("doanTitle").textContent=PINYIN[pi].title;
+  document.getElementById("pinyin").textContent=PINYIN[pi].text;
+  document.getElementById("vocab").textContent=GROUPS[gi].vocab;
+  const gl=document.getElementById("grammar"); gl.innerHTML="";
+  GROUPS[gi].grammar.forEach((g,idx)=>{
+    const li=document.createElement("li");
+    li.className="cjk"; li.textContent=(idx+1)+") "+g; gl.appendChild(li);
+  });
+  topicLines(document.getElementById("optDialog"),DIALOG,dArr);
+  topicLines(document.getElementById("optMono"),MONO,mArr);
+  backdrop.classList.add("show");
+  document.getElementById("againBtn").focus();
+}
+function closeModal(){ backdrop.classList.remove("show"); spinBtn.focus(); }
+
+spinBtn.addEventListener("click",spin);
+document.getElementById("closeBtn").addEventListener("click",closeModal);
+document.getElementById("againBtn").addEventListener("click",()=>{ closeModal(); spin(); });
+backdrop.addEventListener("click",e=>{ if(e.target===backdrop) closeModal(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&backdrop.classList.contains("show")) closeModal(); });
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  count=0; document.getElementById("count").textContent=0;
+  histG.length=histP.length=dHist.length=mHist.length=0;
+});
+</script>
+</body>
+</html>
